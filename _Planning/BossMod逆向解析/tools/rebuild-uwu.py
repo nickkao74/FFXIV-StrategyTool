@@ -434,7 +434,7 @@ EXPECT_P4 = {
     ('rect', (y(49), y(5), y(9))), ('rect', (y(44.5), y(0.5), y(5))),
     ('rect', (y(44.55), y(4.55), y(3))), ('rect', (y(40.5), y(0.5), y(3))), ('rect', (y(46), 0, y(3))),
 }
-p4 = [x for x in d['sections'] if x.get('phase') == 'P4 究極神兵']
+p4 = [x for x in d['sections'] if x['id'].startswith('uwu-p4-')]   # phase 已拆成 P4 / 一運 / 二運,改用 id 判斷
 for x in p4:
     for stp in x['steps']:
         for a in stp.get('aoes', []):

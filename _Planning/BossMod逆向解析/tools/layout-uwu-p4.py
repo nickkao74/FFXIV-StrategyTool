@@ -181,7 +181,10 @@ def S(**kw):
     SECTIONS.append(kw)
     return kw
 
+# 側欄與速查卡依 phase 分組;第一個詞是縮寫。LB 階段 / 一運 / 二運(/ 之後的三運)各自一組
 PHASE = 'P4 究極神兵'
+PHASE_1 = '一運 追擊之究極幻想'
+PHASE_2 = '二運 爆擊之究極幻想'
 
 # ─── A. LB 階段 ───────────────────────────────
 FREEFIRE = [at(CENTER, a, 92) for a in (45, 135, 225, 315)]   # 四斜角場邊(使用者口頭說明);半徑 BossMod 15m
@@ -291,7 +294,7 @@ open_pos = stack(PARTY_O, spread=1.6, roles=['H1', 'H2', 'D1', 'D2', 'D3', 'D4']
 open_pos['MT'] = pt(MT_O)
 open_pos['ST'] = pt(ST_O)
 B = S(
-    id='uwu-p4-open', phase=PHASE,
+    id='uwu-p4-open', phase=PHASE_1,
     title='究極神兵登場:魔導核爆 → 吸附式炸彈 → 追蹤射線',
     body=(
         "### 開場的仇恨\n"
@@ -377,7 +380,7 @@ def enemies_pred(show_ultima=True):
         out.append(enemy(ULTIMA, '神', 'ultima'))
     return out
 C = S(
-    id='uwu-p4-predation', phase=PHASE,
+    id='uwu-p4-predation', phase=PHASE_1,
     title='追擊之究極幻想:背對迦樓羅 → 沒有泰坦的正點 → 硬吃十字',
     body=(
         "究極神兵讀**追擊之究極幻想**後消失,**三隻蠻神與究極神兵同時出現**,接連放出覺醒後的招式。這是一運的**第一個難關**。\n"
@@ -528,7 +531,7 @@ feather2['ST'] = tank_pos['ST']
 wheel_aoes = [{'type': 'circle', 'at': p, 'r': SZ['sister'], 'color': 'wind'} for p in (SIS_W, SIS_E)]
 roulette_enemies = [enemy(IFRIT_N, '火', 'fire', 180)]
 D = S(
-    id='uwu-p4-roulette', phase=PHASE,
+    id='uwu-p4-roulette', phase=PHASE_1,
     title='一運後半:地火 → 光輝炎柱 → 雙重地裂斬 → 換坦 → 飛羽雨',
     body=(
         "追擊之究極幻想結束後,究極神兵回到中央、再次召喚三隻蠻神。**從這裡到下一個機制之前沒有任何隨機要素**,站位可以完全固定。\n"
@@ -668,19 +671,19 @@ CARDS = [
         '拉哈布雷亞讀冥暗:{{dps:D1}} **近戰 LB** + 全員補刀(非進攻 LB -90%)',
         '究極:{{tank:MT}} **量表一滿馬上放坦克 LB**',
     ]},
-    {'id': 'p4-plasm', 'phase': PHASE, 'title': '吸附式炸彈 + 追蹤射線', 'tag': '坦克', 'color': 'void', 'points': [
+    {'id': 'p4-plasm', 'phase': PHASE_1, 'title': '吸附式炸彈 + 追蹤射線', 'tag': '坦克', 'color': 'void', 'points': [
         '炸彈附加在**一仇(含身邊 2m)** → MT **遠離大部隊**單獨吃',
         '追蹤射線打**二仇**(半徑 4m)→ ST 到側邊單獨吃',
         '開場:**不分攤**,MT 減傷單吃引爆',
         '一運後半:MT 被附加後 **ST 挑釁** → MT 開**無敵**吃射線 + 引爆',
     ]},
-    {'id': 'p4-predation', 'phase': PHASE, 'title': '追擊之究極幻想', 'tag': '一運', 'color': 'wind', 'points': [
+    {'id': 'p4-predation', 'phase': PHASE_1, 'title': '追擊之究極幻想', 'tag': '一運', 'color': 'wind', 'points': [
         '中央集合、**先開團隊減傷**',
         '**背對迦樓羅** → 兩側正點中**沒有泰坦**的那一個',
         '地裂斬**貼著預兆線**閃;究極神兵在附近就**往反方向偏一點**',
         '伊弗利特的十字**靠外周硬吃**;最後的飛羽雨**聽到叫聲再動**',
     ]},
-    {'id': 'p4-roulette', 'phase': PHASE, 'title': '一運後半', 'tag': '固定', 'color': 'fire', 'points': [
+    {'id': 'p4-roulette', 'phase': PHASE_1, 'title': '一運後半', 'tag': '固定', 'color': 'fire', 'points': [
         'MT 把究極神兵**往東北拉一步**;地火組南、其他人北',
         '地火從南**沿外周往北**;ST 確認二仇接**火獄之鎖**',
         '**A 外側凹處貼到最裡面**等炎柱;究極神兵**面向正北** → **直角往右(西)、再靠外**躲雙重地裂斬',

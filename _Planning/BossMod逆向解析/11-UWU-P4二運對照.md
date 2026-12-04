@@ -66,3 +66,15 @@ BossMod 版本:`FFXIV-CombatReborn/BossmodReborn` @ `3014155`(2026-11-30)。
 4. MT 十字時的待命點在兩種配置下都躲得過第 2 組地裂斬(影片量到的點只差 0.6m,由搜尋取最近的安全點)。
 
 `rebuild-uwu.py` 的 `EXPECT_P4` 新增 4.3m、6m、環 12m、扇形 18m / 90°。
+
+## G. 章節分組
+
+P4 太長,側欄、速查表與首頁膠囊改依 `phase` 拆成三組(第一個詞是縮寫):
+
+| phase | 章節 |
+|---|---|
+| `P4 究極神兵` | `uwu-p4-lb` |
+| `一運 追擊之究極幻想` | `uwu-p4-open`、`uwu-p4-predation`、`uwu-p4-roulette` |
+| `二運 爆擊之究極幻想` | `uwu-p4-annihilation`、`uwu-p4-annihilation-2` |
+
+之後的三運請用 `三運 亂擊之究極幻想`,並在 `data/raids.js` 的 `phases` 加一顆膠囊。`rebuild-uwu.py` 的 P4 尺寸檢查改以 id 前綴 `uwu-p4-` 判斷。
