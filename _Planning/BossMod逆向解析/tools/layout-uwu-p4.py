@@ -50,7 +50,8 @@ SZ = {
     'vent': m(14),                 # 70  P4CeruleumVent AOEShapeCircle(14)
     'eruption': m(8),              # 40  P2Eruption SimpleAOEs(8)
     'plume': m(8),                 # 40  P2RadiantPlume SimpleAOEs(8)
-    'burst': m(6.3),               # 31.5 P3Burst
+    'burst': m(6.3),               # 31.5 P3Burst(出現 6.5 秒後的爆炸)
+    'bury': m(4.3),                # 21.5 P4Bury AOEShapeCircle(4.3)(落地當下)
     'feather': m(3),               # 15  P1FeatherRain Circle(3)
     'ultimaHit': m(6),             # 30  OID.UltimaWeapon R6.000(僅 OID 註解,只用來擺站位)
 }
@@ -111,6 +112,11 @@ def inside(aoe, p, step=None):
         return d < aoe['r'] + ACTOR_R
     if t == 'donut':
         return aoe['rInner'] - ACTOR_R < d < aoe['rOuter'] + ACTOR_R
+    if t == 'cone':
+        if d >= aoe['r'] + ACTOR_R:
+            return False
+        b = (math.degrees(math.atan2(dx, -dy)) - aoe['angle'] + 540) % 360 - 180
+        return abs(b) < aoe['spread'] / 2 + math.degrees(math.atan2(ACTOR_R, max(d, 1)))
     if t == 'rect':
         ux, uy = bearing_unit(aoe['angle'])
         along = dx * ux + dy * uy
@@ -118,7 +124,7 @@ def inside(aoe, p, step=None):
         return -aoe['lengthBack'] - ACTOR_R < along < aoe['lengthFront'] + ACTOR_R and perp < aoe['halfWidth'] + ACTOR_R
     return False
 
-CHECKED = ('circle', 'donut', 'rect')
+CHECKED = ('circle', 'donut', 'rect', 'cone')
 
 def check(sid, idx, step, hit_ok=(), only=None, arena_r=ARENA):
     """only:只檢查這些 aoe(預設檢查 step 裡全部的 aoe)。hit_ok:(角色, aoe 序號) 或角色名稱。"""
@@ -480,8 +486,9 @@ ERU_BAIT = [[p[0] + 4, p[1]] for p in ERU]
 # 示意圖是上南下北(C 在上、A 在下),量測後轉 180° 到本圖的方向。
 # 正點 4 根離中心約 19m、斜點 4 根約 15.5m → 四個正點方向各留一條凹處,最裡面離中心約 11m
 PLUMES = [at(CENTER, a, m(19)) for a in (0, 90, 180, 270)] + [at(CENTER, a, m(15.5)) for a in (45, 135, 225, 315)]
-# 落石:中央附近、半徑約 3m 的一圈,依順時針一顆一顆落下(示意圖的黃色箭頭)
-ROCKS = [at(CENTER, 30 + 60 * k, m(3)) for k in range(6)]
+# 落石:BossMod P4Bury._positions(世界座標減中心 (100,100)),離中心 5.8~6m 的六角;依順時針一顆一顆落下(影片示意圖)
+# 原本依示意圖量成離中心 3m,BossMod 新增 P4Bury 後改採實測位置(二運整理檔 §9)
+ROCKS = [[m(x), m(y)] for x, y in ((3, -5), (6, 0), (3, 5), (-3, 5), (-6, 0), (-3, -5))]
 NOTCH = at(CENTER, 3, m(9.8))          # A 標記外側的凹處、貼到最裡面(示意圖:A 標記再往外約 1~2m)
 phiU = 0                               # 究極神兵面向正北(影片 07:55:「アルテマを真北に向かせる」)
 phiTsw = bearing(TITAN_SW, NOTCH)
@@ -498,15 +505,16 @@ eru_aoes = [{'type': 'circle', 'at': p, 'r': SZ['eruption'], 'color': 'fire'} fo
            [{'type': 'circle', 'at': p, 'r': SZ['eruption'], 'color': 'fire', '_nocheck': True} for p in ERU[2:]]
 notch_stack = stack(NOTCH, spread=0.35, rot=180)
 plume_aoes = [{'type': 'circle', 'at': p, 'r': SZ['plume'], 'color': 'fire'} for p in PLUMES]
-rock_aoes = []
+rock_aoes, bury_aoes = [], []   # bury:落地當下(躲炎柱時);rock_aoes:6.5 秒後的爆炸(雙重地裂斬時)
 for p in ROCKS:
     rock_aoes += [{'type': 'circle', 'at': p, 'r': SZ['burst'], 'color': 'fire'}, {'type': 'rock', 'at': p}]
+    bury_aoes += [{'type': 'circle', 'at': p, 'r': SZ['bury'], 'color': 'fire'}, {'type': 'rock', 'at': p}]
 ls_double = ultima_landslide(U1, phiU) + landslide(TITAN_SW, phiTsw) + landslide(TITAN_SW, phiTsw, second=True)
 RIGHT = [m(-4.4), m(-14.7)]            # 影片示意圖(轉 180° 後)量到的落點:A 標記的西側、更外側
 SAFE_R = best(RIGHT, lambda g: stack_safe(g, ls_double + rock_aoes, 0.6, rot=0) and g[1] <= NOTCH[1] + 4, '雙重地裂斬')
 right_stack = stack(SAFE_R, spread=0.6, rot=0)
 # 落石在凹處最裡面打不到;站在 A 標記上就會被打到(示意圖「不貼過去就會被打」)
-if not any(inside(a, (0, -34)) for a in rock_aoes if a['type'] == 'circle'):
+if not any(inside(a, (0, -34)) for a in bury_aoes if a['type'] == 'circle'):
     problems.append('A 標記上應該會被落石打到,但沒有 —— 落石或凹處的量測對不上')
 M2 = [0, -88]
 M3 = [62, -62]
@@ -532,14 +540,14 @@ D = S(
         "### ② 光輝炎柱 → 落石\n"
         "- 外側出現 **8 根光輝炎柱**(半徑 8m):正點 4 根離得比較遠、斜點 4 根比較近 → 中間的安全區在**四個正點方向各留一條凹處**\n"
         "- 全員進到 **A 標記外側的凹處**,**貼到最裡面**(炎柱的邊緣),等炎柱爆炸\n"
-        "- 緊接著**中央附近一圈(離中心約 3m)依順時針一顆一顆落下岩石**(爆炸半徑 6.3m)\n"
+        "- 緊接著**中央一圈(離中心約 6m 的六個位置)依順時針一顆一顆落下岩石**:落地當下半徑 **4.3m**,約 6.5 秒後再**爆炸(6.3m)**\n"
         "- **站在 A 標記上會被打到**,一定要再往外貼進凹處最裡面\n"
         "- ⚠ 依落石的順序,有時不貼也不會被打(落石在對面)→ 「剛剛這樣站都沒事」一放鬆就被砸,**每次都要刻意貼進去**\n"
         "### ③ 雙重地裂斬(究極神兵 + 泰坦)\n"
         "- **泰坦必定出現在究極神兵背後的反方向** → 剛才把究極神兵拉到東北,泰坦就會在**西南**\n"
         "- 兩邊的地裂斬都是**隨機點名**,在炎柱爆炸後馬上出現預兆\n"
         "- **讓究極神兵面向正北**:大部隊都在北邊的凹處,{{tank:MT}} 也站在牠的北側 → 誰被點到範圍都一樣,形狀固定,**右手邊(從凹處看向中央時,也就是西側)必定有安全區**\n"
-        "- 炎柱爆炸後,全員**直角往右(西)**移動;泰坦的地裂斬有時會掃到附近,**再往外側靠一點**比較保險\n"
+        "- 炎柱爆炸後,全員**直角往右(西)**移動;泰坦的地裂斬有時會掃到附近、落石的爆炸也會打到離中心約 12m,**再往外側靠一點**\n"
         "### ④ 換坦:吸附式炸彈 + 追蹤射線\n"
         "- 接下來**激震(7 段)**、**寒風之嘯**等全體攻擊連續襲來,中間夾著**吸附式炸彈**與**追蹤射線**\n"
         "- 推薦用**無敵**把坦克的攻擊一次吃完:\n"
@@ -552,7 +560,7 @@ D = S(
         "- 聽到叫聲後,**MT 隨便找地方排**,其他人**集中在 2 號標記旁**排好。全體攻擊都在飛羽雨落下前結算,補師在 2 號標記專心補血\n"
         "- **兩次**飛羽雨都要集中排;騎士開**神聖領域**的話 MT 連排都不用排\n"
         "- 結束後**坦克把仇恨拉回來**,接著就是**爆擊之究極幻想**\n"
-        "> 光輝炎柱與落石的位置依影片 07:06~07:33 的示意圖量測;妙翅、美翼、迦樓羅的位置是示意。地火、炎柱、落石、地裂斬的尺寸是 BossMod 的實測值。"
+        "> 光輝炎柱的位置依影片 07:06~07:33 的示意圖量測,落石的位置是 BossMod 的實測值;妙翅、美翼、迦樓羅的位置是示意。地火、炎柱、落石、地裂斬的尺寸是 BossMod 的實測值。"
     ),
     roleNotes={
         'MT': '究極神兵回到中央後**往東北拉一步**;炎柱時跟大部隊一起站在北邊,讓牠**面向正北**。雙重地裂斬後到 **3 號標記**,被附加炸彈後讓 ST 挑釁;**炸彈倒數快結束時開無敵**,射線和引爆一起吃。結束後挑釁拉回仇恨。',
@@ -583,13 +591,13 @@ D = S(
             ],
         },
         {
-            'caption': '外側出現 8 根光輝炎柱,四個正點方向各留一條凹處 → 全員進到 A 標記外側的凹處、貼到最裡面,等炎柱爆炸。緊接著中央附近一圈依順時針落下岩石:站在 A 標記上會被打到,貼到最裡面才打不到',
+            'caption': '外側出現 8 根光輝炎柱,四個正點方向各留一條凹處 → 全員進到 A 標記外側的凹處、貼到最裡面,等炎柱爆炸。緊接著中央一圈依順時針落下岩石(圖為落地當下的範圍):站在 A 標記上會被打到,貼到最裡面才打不到',
             'boss': {'x': U1[0], 'y': U1[1], 'facing': phiU},
             'actors': notch_stack,
-            'aoes': plume_aoes + rock_aoes,
+            'aoes': plume_aoes + bury_aoes,
             'annotations': [
                 {'type': 'text', 'at': [0, -104], 'text': 'A 外側凹處 · 每次都要貼到最裡面', 'color': 'yellow'},
-                {'type': 'text', 'at': [0, 104], 'text': '炎柱與落石依影片示意圖量測', 'color': 'yellow'},
+                {'type': 'text', 'at': [0, 104], 'text': '炎柱位置依影片示意圖量測', 'color': 'yellow'},
             ],
         },
         {
@@ -632,7 +640,7 @@ D = S(
     ],
 )
 check(D['id'], 1, D['steps'][1], only=eru_aoes[:2])
-check(D['id'], 2, D['steps'][2], only=plume_aoes + rock_aoes)
+check(D['id'], 2, D['steps'][2], only=plume_aoes + bury_aoes)
 check(D['id'], 3, D['steps'][3], only=ls_double + rock_aoes)
 check(D['id'], 4, D['steps'][4], hit_ok=('MT',))
 check(D['id'], 5, D['steps'][5], hit_ok=('MT',))
@@ -645,6 +653,12 @@ for k, p in enumerate(ERU):
             problems.append(f'地火 #{k + 1} 炸到北邊集合的 {r}')
     if inside({'type': 'circle', 'at': p, 'r': SZ['eruption']}, NOTCH):
         problems.append(f'地火 #{k + 1} 炸到 A 外側的凹處')
+
+# ─── E / F. 二運(爆擊之究極幻想):另一支檔案,共用上面的工具 ───
+import os as _os
+_p4b = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'layout-uwu-p4b.py')
+CARDS_B = []
+exec(compile(open(_p4b, encoding='utf-8').read(), _p4b, 'exec'))
 
 # ─── 速查卡 ───────────────────────────────
 CARDS = [
@@ -676,6 +690,7 @@ CARDS = [
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+CARDS += CARDS_B
 print('\n'.join(problems) or 'OK: 無碰撞/出界')
 print('P1', P1, 'P2', P2, 'SAFE_R', SAFE_R, 'phiT', phiT, 'phiTsw', phiTsw)
 if '--check' in sys.argv:

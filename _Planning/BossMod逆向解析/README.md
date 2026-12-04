@@ -39,6 +39,7 @@
 | `07-UWU-P1對照.md` | UWU P1 迦樓羅:逐字稿 / wiki / BossMod 三方對照與衝突判定 |
 | `08-UWU-P2對照.md` | UWU P2 伊弗利特:尺寸校對(修正幅度最大的一次),以及 BossMod 反向佐證的三個結論 |
 | `09-UWU-P3對照.md` | UWU P3 泰坦:畫圖前就讀 BossMod,直接採實測尺寸;縮場、地裂斬十方向與時間軸佐證 |
+| `11-UWU-P4二運對照.md` | UWU P4 二運(爆擊之究極幻想):以太炸彈、三隻蠻神的組合技,以及影片示意圖比 BossMod 大 1.3~1.5 倍的處理 |
 | `10-UWU-P4對照.md` | UWU P4 究極神兵(LB 階段 → 一運):追擊之究極幻想的安全點元件、雙重地裂斬與換坦的時間軸佐證 |
 
 ## 外部參考
@@ -119,7 +120,7 @@ data/uwu.js            ← 現行版(自動產生,勿手改)
 |---|---|
 | P1 / P2 攻略**文字** | `data/uwu-legacy.js` |
 | P1 / P2 沙盤圖**幾何** | `tools/rebuild-uwu.py` |
-| P3 / P4 的文字與站位 | `tools/layout-uwu-p3.py`、`layout-uwu-p4.py`(寫入 `data/uwu-legacy.js`) |
+| P3 / P4 的文字與站位 | `tools/layout-uwu-p3.py`、`layout-uwu-p4.py`(寫入 `data/uwu-legacy.js`);二運在 `layout-uwu-p4b.py`,由 `layout-uwu-p4.py` 載入,不單獨執行 |
 | 任何一項改完 | 重跑 `rebuild-uwu.py` |
 
 > ⚠️ **直接手改 `data/uwu.js` 會在下次重跑時被覆蓋。**
@@ -138,7 +139,8 @@ data/uwu.js            ← 現行版(自動產生,勿手改)
 - [ ] UWU P3 待影片截圖校正的示意項目(見 `09` E 段)
 - [x] UWU LB 階段 + 一運(見 `10`;新增 `enemy` 圖元)
 - [ ] UWU P4 待影片截圖校正的示意項目(見 `10` D 段)
-- [ ] UWU 爆擊之究極幻想以後
+- [x] UWU 二運:爆擊之究極幻想 → 亂擊之前(見 `11`;一運後半的落石同步改採 `P4Bury` 的實測位置)
+- [ ] UWU 亂擊之究極幻想以後
 
 ## 有攻略逐字稿時的優先序
 
