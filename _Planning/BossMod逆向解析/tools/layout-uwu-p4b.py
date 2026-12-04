@@ -109,7 +109,7 @@ feather_purge = [circle(xy(v), SZ['feather'], 'wind', _nocheck=True) for v in e_
                 [circle(M(4.3, -9.4), SZ['feather'], 'wind', _nocheck=True), circle(SOUTH, SZ['feather'], 'wind', _nocheck=True)]
 
 E = S(
-    id='uwu-p4-annihilation', phase=PHASE,
+    id='uwu-p4-annihilation', phase=PHASE_2,
     title='爆擊之究極幻想:大地之重 ×3 → 烈焰碎擊 → 以太炸彈 ×4 → 衝鋒 + 地裂斬 → 魔導核爆',
     body=(
         "究極神兵讀條**爆擊之究極幻想**後消失,重新出現在**正北**;三隻蠻神在場地周圍各放自己的招式。**從讀條到魔導核爆不到 40 秒**,除了以太炸彈(綠球)以外都是已知機制的組合,走位基本上只有一種。\n"
@@ -301,7 +301,7 @@ f_diff = group(M(0, 9), ['ST', 'H1', 'H2', 'D1', 'D2', 'D3', 'D4'], spread=0.6)
 f_diff['MT'] = pt(M(0, -9))
 
 F = S(
-    id='uwu-p4-annihilation-2', phase=PHASE,
+    id='uwu-p4-annihilation-2', phase=PHASE_2,
     title='二運後半:追蹤射線 → 內側光輝炎柱 → 擴散射線 → 火神爆裂',
     body=(
         "魔導核爆後究極神兵消失,回到**正中央**。這一段在**第一次追蹤射線之後,只要究極神兵的 HP 低於 50% 就會直接讀條亂擊之究極幻想**,後面的招式全部跳過 —— 現在的火力通常在這裡就進下一階段。\n"
@@ -381,25 +381,25 @@ check(F['id'], 2, F['steps'][2])
 check(F['id'], 3, F['steps'][3], hit_ok=('MT',))
 
 CARDS_B = [
-    {'id': 'p4-annihilation', 'phase': PHASE, 'title': '爆擊之究極幻想', 'tag': '二運', 'color': 'wind', 'points': [
+    {'id': 'p4-annihilation', 'phase': PHASE_2, 'title': '爆擊之究極幻想', 'tag': '二運', 'color': 'wind', 'points': [
         '究極神兵前方偏左起手:大地之重**左 → 右 → 左**,第 3 次**烈焰碎擊**疊好分攤',
         '補師 + {{dps:D2}} {{dps:D4}} **西** → 叫聲 → **2 號標記**;{{dps:D3}} **往南接連線 ①**,從東側繞',
         '2 號標記等**主衝** → **往西**躲十字(別走過頭)→ **目標圈與紫色範圍的交界**',
         '**魔導核爆讀條一結束就動**(飛羽雨),不要等叫聲',
     ]},
-    {'id': 'p4-orbs', 'phase': PHASE, 'title': '以太炸彈(綠球)3-1-1-1', 'tag': '坦克', 'color': 'void', 'points': [
+    {'id': 'p4-orbs', 'phase': PHASE_2, 'title': '以太炸彈(綠球)3-1-1-1', 'tag': '坦克', 'color': 'void', 'points': [
         '出現在**究極神兵的左前腳**,約每 6 秒一顆;被炸到的人每人以太 +1',
         '① {{tank:MT}} + {{tank:ST}} + {{dps:D1}} → 究極神兵東側',
         '② MT 叫聲後**折返單吃** → 衝刺到 2 號標記',
         '③ MT 在**東側十字外**待命,**看到十字再撞**;④ 撞完**立刻往北**',
     ]},
-    {'id': 'p4-searing', 'phase': PHASE, 'title': '二運的灼熱補師', 'tag': '補師', 'color': 'fire', 'points': [
+    {'id': 'p4-searing', 'phase': PHASE_2, 'title': '二運的灼熱補師', 'tag': '補師', 'color': 'fire', 'points': [
         '西側集合時確認(**詛咒之炎**別看錯)→ 叫聲 → **正南場邊**',
         '主衝後**沿南側地裂斬外緣往伊弗利特側** → 折回正南約 11m',
         '接**連線 ②**(先貼盾)→ 紫色範圍消失就**退到場邊** → **邊走邊吃核爆**',
         '後半開頭還有**最後一次灼熱**',
     ]},
-    {'id': 'p4-annihilation-2', 'phase': PHASE, 'title': '二運後半', 'tag': '可跳過', 'color': 'thunder', 'points': [
+    {'id': 'p4-annihilation-2', 'phase': PHASE_2, 'title': '二運後半', 'tag': '可跳過', 'color': 'thunder', 'points': [
         '開頭全員**靠北**(颱風眼 + 最後一次灼熱)',
         '追蹤射線 ①:{{tank:ST}} 單吃;之後 **HP < 50% 直接進亂擊**',
         '內側炎柱:往外但**不要靠北**;{{tank:MT}} 讓究極神兵**面向正北**吃擴散射線',

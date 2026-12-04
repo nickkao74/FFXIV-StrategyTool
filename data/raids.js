@@ -28,7 +28,9 @@ window.RAID_LIST = [
       { "label": "P1 迦樓羅", "section": "uwu-p1-intro" },
       { "label": "P2 伊弗利特", "section": "uwu-p2-transition" },
       { "label": "P3 泰坦", "section": "uwu-p3-open" },
-      { "label": "P4 究極神兵", "section": "uwu-p4-lb" }
+      { "label": "P4 究極神兵", "section": "uwu-p4-lb" },
+      { "label": "一運", "section": "uwu-p4-open" },
+      { "label": "二運", "section": "uwu-p4-annihilation" }
     ],
     "author": "みんとっと Minto",
     "measured": true,
